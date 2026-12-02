@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Validado |
+| **Status** | Em execução — Heitor Aquino — 2026-12-02 |
 | **Fase** | 4 — App do visitante, modo VR |
 | **Depende de** | 018, 020 |
 | **Dívidas atendidas** | DT-016 (conclusão) |
