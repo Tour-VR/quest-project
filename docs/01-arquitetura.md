@@ -1,35 +1,60 @@
 # 01 — Arquitetura do Sistema
 
-> Última verificação contra o código: 2026-08-20
+> Última verificação contra o código: 2026-12-02 (plano 021)
 
 ## Visão de topologia
 
 ```
-                              ┌──────────────────────────────┐
-                              │  vr-app — app do visitante   │
-                              │  React 19 + Vite · :3001     │
-                              │  celular (AR) · Quest 3 (VR) │
-                              │  🟡 fundação (plano 016)      │
-                              └──────────────┬───────────────┘
-                                             │ /api/... e /media/... (mesma origem)
-                                             │ proxy do Vite → backend, sem o prefixo /api
-                                             ▼
+  celular (modo AR)          Quest 3 ou computador (modo VR)
+        │  /, /scan, /p/<slug>        │  /vr, /vr/<slug>
+        └──────────────┬──────────────┘
+                       ▼
+        ┌──────────────────────────────┐
+        │  vr-app — app do visitante   │
+        │  React 19 + Vite · :3001     │
+        │  modo AR + modo VR (WebXR)   │
+        │  ✅ planos 016 a 021          │
+        └──────────────┬───────────────┘
+                       │ /api/... e /media/... (mesma origem, sem token)
+                       │ proxy do Vite → backend, sem o prefixo /api
+                       ▼
 ┌────────────────────┐   HTTPS/JSON   ┌────────────────────────────┐
-│  frontend          │ ─────────────► │  backend                   │
+│  frontend (painel) │ ─────────────► │  backend                   │
 │  React 19 + Vite   │   Bearer JWT   │  FastAPI (ASGI/Uvicorn)    │
-│  :3000             │ ◄───────────── │  :8000                     │
-└────────────────────┘                └─────────────┬──────────────┘
-                                                    │ AsyncMongoClient
-                                                    ▼
-                                          ┌────────────────────┐
-                                          │  MongoDB           │
-                                          │  db: oculosvr_db   │
-                                          │  coll: users       │
-                                          └────────────────────┘
+│  :3000             │ ◄───────────── │  :8000 · /media (arquivos) │
+└────────────────────┘                └──────┬───────────────┬─────┘
+                                             │               │ MEDIA_DIR
+                             AsyncMongoClient│               ▼ (volume media-data)
+                                             ▼        fotos e panoramas
+                                  ┌──────────────────────────┐
+                                  │  MongoDB                 │
+                                  │  db: oculosvr_db         │
+                                  │  users · points · visits │
+                                  └──────────────────────────┘
 ```
 
 Não há gateway, fila, cache ou service mesh. A comunicação é direta, síncrona e
 exclusivamente HTTP/JSON.
+
+## Fluxos do produto
+
+**Administração (painel).** O administrador entra com e-mail e senha (`POST /auth/login`),
+cadastra o ponto (`/admin/points`), envia fotos e o panorama (`POST /admin/media` → URL
+`/media/<uuid>.<ext>`), liga os pontos por conexões com ângulo `yaw`, publica, imprime o QR
+Code e acompanha as visitas (`GET /admin/metrics/overview`).
+
+**Tour AR presencial (celular).** O visitante lê o QR Code afixado no local (com a câmera
+do celular ou em `/scan`), que abre `/p/<slug>`. O app busca `GET /public/points/{slug}`,
+mostra nome, resumo, fotos e história e registra `POST /public/points/{slug}/visits` com
+`mode: "ar"`. Sem login.
+
+**Tour VR remoto (Quest 3 ou computador).** O visitante abre `/vr`, escolhe um ponto com
+panorama e vê `/vr/<slug>`: a foto 360° como textura de uma esfera (React Three Fiber),
+com uma seta por conexão. No Quest, **Entrar em VR** abre a sessão WebXR. Apontar o
+controle para uma seta (ou clicar, ou tocar, ou usar a lista "Ir para:") navega para
+`/vr/<vizinho>`; a cena fica montada e a sessão imersiva continua enquanto o próximo
+ponto carrega. Cada ponto exibido registra uma visita com `mode: "vr"`. Detalhes em
+[05-artefato-vr-app.md](05-artefato-vr-app.md#navegação-entre-pontos).
 
 **Em produção** (ADR-0010, [11-implantacao.md](11-implantacao.md)) o Caddy fica na frente
 de tudo, com HTTPS: serve os builds estáticos do painel (`painel.<domínio>`) e do app do
@@ -177,15 +202,15 @@ Fragilidades conhecidas estão registradas em
 
 ## Lacunas arquiteturais
 
-Estas ausências são estruturais, não detalhes de implementação:
+As cinco lacunas registradas em 2026-08-20 foram fechadas pelos planos da visão macro:
 
-1. **Nenhuma camada de domínio de turismo.** O sistema modela `User` e nada mais. Não há
-   `Tour`, `PontoDeInteresse`, `Cena`, `Midia360` ou `Sessao`.
-2. **Nenhum contrato definido entre `vr-app` e `backend`.** Como o headset autentica,
-   como descobre conteúdo e como consome mídia são questões em aberto.
-3. **Nenhuma estratégia de mídia.** Turismo virtual é um problema de entrega de mídia
-   pesada; não há storage, CDN, transcodificação ou streaming previstos.
-4. **Nenhuma orquestração de ambiente.** Não há `docker-compose.yml`; o MongoDB é
-   pressuposto como já existente na máquina do desenvolvedor.
-5. **Nenhuma automação de qualidade.** Sem CI, os 24 testes do backend só rodam se
-   alguém lembrar de rodá-los.
+| Lacuna original | Como foi fechada |
+|---|---|
+| Nenhuma camada de domínio de turismo | Pontos, mídia, conexões e visitas (ADR-0007, planos 009, 010, 019; [DT-016](implementacoes-futuras/DT-016-modelagem-dominio-turismo.md) resolvida) |
+| Nenhum contrato entre `vr-app` e `backend` | Rotas públicas `/public/...` sem token e `/media/...`, pela mesma origem ([06-contrato-api.md](06-contrato-api.md)) |
+| Nenhuma estratégia de mídia | Upload pelo painel, disco + `/media` (ADR-0008, plano 013) |
+| Nenhuma orquestração de ambiente | `docker-compose.yml` (plano 002) e produção com Caddy (ADR-0010, plano 023) |
+| Nenhuma automação de qualidade | CI em todos os repositórios e `scripts/validate.sh` com E2E `@golden` |
+
+O que segue em aberto é registrado em
+[implementacoes-futuras/](implementacoes-futuras/README.md).
