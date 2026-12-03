@@ -263,7 +263,11 @@ abaixo dos olhos, perto o bastante para mirar com o controle), girada com
 com o rótulo acima (`Text`, tamanho 0,25). Com o ponteiro em cima, cresce 20% e fica opaca.
 O `onClick` fica no `mesh`: a `@react-three/xr` converte o raio do controle do Quest e o
 toque em eventos de ponteiro, então mouse, toque e controle usam o mesmo código. A esfera do
-panorama não tem `onClick`. Constantes em `modes/vr/constants.ts` (`HOTSPOT_*`).
+panorama não tem `onClick`. Constantes em `modes/vr/constants.ts` (`HOTSPOT_*`). Setas e
+painel 3D ficam dentro de um `<Suspense fallback={null}>` no `VrCanvas`: o `Text` do drei
+suspende enquanto carrega a fonte, e sem esse limite local a suspensão subiria até o
+`Suspense` da rota, trocando a cena por "Carregando…" (o panorama aparece antes, e os
+rótulos surgem quando a fonte chega).
 
 **Lista "Ir para:"** (`ConnectionsList.tsx`). As mesmas conexões como botões, dentro de um
 `<nav>` com o título "Ir para:", logo abaixo do `PointHeader` no painel HTML recolhível.

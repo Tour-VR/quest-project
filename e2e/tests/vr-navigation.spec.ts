@@ -66,7 +66,6 @@ test('@golden visitante remoto navega da biblioteca para a cantina em 360', asyn
   await expect
     .poll(async () => (await getMetrics(request, token)).visits_by_mode.vr)
     .toBeGreaterThanOrEqual(before + 2);
-  await page.waitForLoadState('networkidle');
   // ida (biblioteca, cantina) e volta (biblioteca de novo): cada ponto alcancado conta
-  expect(recorded).toEqual([slugA, slugB, slugA]);
+  await expect.poll(() => recorded).toEqual([slugA, slugB, slugA]);
 });
