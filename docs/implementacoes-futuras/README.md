@@ -26,7 +26,7 @@ escolhe uma ou mais dívidas, e produz um plano em [`../tasks/`](../tasks/README
 | [DT-013](DT-013-qualidade-codigo-frontend.md) | ~~Frontend sem testes, linter ou modo estrito~~ ✅ Resolvida (plano 004) | P2 | Médio | Frontend |
 | [DT-014](DT-014-containerizacao-completa.md) | ~~Containerização parcial~~ ✅ Resolvida (planos 002 e 023) | P2 | Baixo | Todos |
 | [DT-015](DT-015-gestao-usuarios-no-painel.md) | ~~Cadastro de usuários só via Swagger~~ ✅ Resolvida (plano 015); pendente só desabilitar `/docs` fora de desenvolvimento | P2 | Médio | Frontend, Backend |
-| [DT-016](DT-016-modelagem-dominio-turismo.md) | **Domínio de turismo não modelado** | **P0** | **Alto** | Backend, Frontend, VR |
+| [DT-016](DT-016-modelagem-dominio-turismo.md) | ~~Domínio de turismo não modelado~~ ✅ Resolvida (planos 009, 010 e 012 a 021) | P0 | Alto | Backend, Frontend, VR |
 | [DT-017](DT-017-revisao-scripts-ssh.md) | ~~Comentários inadequados nos scripts~~ ✅ Resolvida (plano 001) | P3 | Baixo | Orquestrador |
 | [DT-018](DT-018-duplicacao-backend.md) | Duplicação de código no backend (2,5% do Python) | P3 | Baixo | Backend |
 | [DT-019](DT-019-healthcheck-painel.md) | Painel sem healthcheck no Docker Compose | P3 | Baixo | Orquestrador |

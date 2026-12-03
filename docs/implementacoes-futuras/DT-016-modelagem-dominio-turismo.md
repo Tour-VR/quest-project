@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Em andamento |
+| **Status** | Resolvida — 2026-12-02 — planos 009, 010 e 012 a 021 (fechamento no [plano 021](../tasks/021-navegacao-vr-e-encerramento.md)) |
 | **Prioridade** | **P0** |
 | **Esforço** | **Alto** |
 | **Artefato** | Backend, Frontend, VR App |
@@ -80,10 +80,10 @@ dispositivo. Provavelmente a decisão de maior impacto sobre custo e desempenho.
 
 Aplicam-se à decomposição, não a uma implementação única:
 
-- [ ] ADR-0006 decidida e registrada
+- [x] ADR-0006 decidida e registrada (2026-08-20)
 - [x] ADR-0007 com o modelo de domínio validado pelo orientador (plano 009)
-- [ ] ADR-0008 com a estratégia de mídia definida
-- [ ] Cada etapa subsequente com seu próprio plano em `docs/tasks/`
+- [x] ADR-0008 com a estratégia de mídia definida (plano 013)
+- [x] Cada etapa subsequente com seu próprio plano em `docs/tasks/` (planos 009 a 021)
 
 ## Notas
 
@@ -101,3 +101,29 @@ Recomendação de escopo: modelar **um** roteiro completo, de ponta a ponta — 
 painel até a visualização no headset — antes de generalizar. Uma fatia vertical funcionando
 ensina mais sobre o modelo correto do que qualquer discussão em abstrato, e dá ao grupo
 uma demonstração real muito antes.
+
+## Resolução
+
+Resolvida pela sequência de planos da visão macro
+([000](../tasks/000-visao-macro-opcao-b.md)), do cadastro no painel até a visita no
+headset:
+
+| Plano | Entrega |
+|---|---|
+| [009](../tasks/009-pontos-de-interesse-backend.md) | Ponto de interesse no backend (ADR-0007) |
+| [010](../tasks/010-visitas-e-metricas-backend.md) | Visitas anônimas e métricas |
+| [012](../tasks/012-cadastro-de-pontos-painel.md) | Cadastro de pontos no painel |
+| [013](../tasks/013-upload-de-midia.md) | Upload de mídia (ADR-0008) |
+| [014](../tasks/014-qr-codes.md) | QR Codes no painel |
+| [015](../tasks/015-metricas-perfil-usuarios.md) | Métricas, perfil e usuários no painel |
+| [016](../tasks/016-fundacao-app-visitante.md) | Fundação do app do visitante |
+| [017](../tasks/017-pagina-do-ponto.md) | Página do ponto (modo AR) |
+| [018](../tasks/018-leitor-qr-golden-path.md) | Leitor de QR e golden path |
+| [019](../tasks/019-panoramas-e-conexoes.md) | Panoramas e conexões entre pontos |
+| [020](../tasks/020-cena-vr-360.md) | Cena VR 360° |
+| [021](../tasks/021-navegacao-vr-e-encerramento.md) | Navegação VR entre pontos e encerramento |
+
+Do esboço inicial, a ADR-0007 trocou `Sessao` por visita anônima (`Visit`) e deixou
+`Roteiro` (sequência ordenada de pontos) fora de escopo: o visitante navega livremente
+pelas conexões entre pontos. O estado do produto está em
+[00-visao-geral.md](../00-visao-geral.md).
