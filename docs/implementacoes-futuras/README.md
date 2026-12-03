@@ -40,6 +40,7 @@ escolhe uma ou mais dívidas, e produz um plano em [`../tasks/`](../tasks/README
 | [DT-025](DT-025-vite-vr-app-observa-coverage.md) | Servidor do `vr-app` no Docker observa `coverage/` e para de responder | P2 | Baixo | VR App |
 | [DT-026](DT-026-e2e-dashboard-visita-total-global.md) | E2E do dashboard falha quando outro teste registra visita ao mesmo tempo | P2 | Baixo | Orquestrador |
 | [DT-027](DT-027-backup-producao.md) | Produção sem backup automático do banco e da mídia | P1 | Baixo | Orquestrador |
+| [DT-028](DT-028-e2e-visitante-lento-em-paralelo.md) | E2E do app do visitante estoura o prazo de 5 s com 6 navegadores em paralelo | P2 | Baixo | Orquestrador |
 
 **Prioridades:** `P0` bloqueia o avanço ou representa risco real · `P1` alta, resolver na
 fase corrente · `P2` média, planejar · `P3` baixa, oportunidade.
