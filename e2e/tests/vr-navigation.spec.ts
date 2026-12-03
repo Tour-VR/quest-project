@@ -51,7 +51,9 @@ test('@golden visitante remoto navega da biblioteca para a cantina em 360', asyn
   });
 
   await page.goto(`${URLS.visitante}/vr/${slugA}`);
-  await expect(page.getByRole('heading', { name: nameA })).toBeVisible();
+  // Primeira carga da cena 3D (three.js sob demanda + panorama) e lenta com varios
+  // navegadores em paralelo: prazo maior so aqui (ver DT-028).
+  await expect(page.getByRole('heading', { name: nameA })).toBeVisible({ timeout: 15_000 });
   await page.getByRole('button', { name: 'Cantina' }).click();
   await expect(page).toHaveURL(new RegExp(`/vr/${slugB}$`));
   await expect(page.getByRole('heading', { name: nameB })).toBeVisible();
