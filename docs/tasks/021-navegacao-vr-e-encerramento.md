@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Em execução — Heitor Aquino — 2026-12-02 |
+| **Status** | Em revisão — Heitor Aquino |
 | **Fase** | 4 — App do visitante, modo VR |
 | **Depende de** | 018, 020 |
 | **Dívidas atendidas** | DT-016 (conclusão) |
@@ -10,7 +10,7 @@
 | **Artefatos afetados** | VR App · Orquestrador |
 | **Planejado em** | 2026-11-05 |
 | **Validado em** | 2026-11-05 por Ciro Macedo |
-| **Executado em** | — |
+| **Executado em** | 2026-12-02 a 2026-12-10 por Heitor Aquino |
 
 ---
 
@@ -341,6 +341,95 @@ docs: marca DT-016 como resolvida
 6. No painel, as métricas mostram visitas `vr` para os dois pontos.
 7. Faça a demonstração de 5 minutos do roteiro para um colega que não participou do
    projeto. Se ele conseguir navegar sozinho no óculos, o produto está entregue.
+
+## Registro de execução
+
+**Executado de 2026-12-02 a 2026-12-10 por Heitor Aquino**, branch `plano/021-navegacao-vr-e-encerramento`
+no `vr-app` e no orquestrador.
+
+**O que foi feito**
+
+- `vr-app` — passos 1 a 6:
+  - `constants.ts`: `HOTSPOT_DISTANCE`, `HOTSPOT_HEIGHT`, `HOTSPOT_RADIUS`,
+    `HOTSPOT_SEGMENTS`, `HOTSPOT_LABEL_SIZE`, `HOTSPOT_HOVER_SCALE`, `HOTSPOT_IDLE_OPACITY`,
+    `NAVIGATION_ERROR_MS`, e a posição e a cor do aviso no painel 3D.
+  - `hotspots.ts`: `layoutHotspots(connections)`, como no plano.
+  - `panoramaTexture.ts`: `loadPanoramaTexture(url)`, extraída de `usePanoramaTexture`,
+    que agora a usa.
+  - `hooks/useVrTour.ts`: estados `loading | ready | not-found | no-panorama | error`,
+    troca em segundo plano mantendo o ponto atual, `dispose` da textura que sai da tela e
+    ao desmontar, `navigationError` por 4 s, respostas atrasadas descartadas e `retry`.
+  - `scene/Hotspot.tsx` (disco + rótulo, `onClick` no `mesh`), `VrCanvas` com as setas e
+    `InfoPanel3D` com o aviso de navegação.
+  - `ConnectionsList.tsx` ("Ir para:") e `SceneOverlay.tsx` (painel HTML recolhível,
+    separado de `VrPointPage.tsx`).
+  - Testes: `hotspots.test.ts`, `panoramaTexture.test.ts`, `useVrTour.test.ts`,
+    `ConnectionsList.test.tsx`, `VrPointPage.test.tsx` (adaptado ao `useVrTour`) e
+    `VrPointPage.navigation.test.tsx`.
+- Orquestrador:
+  - `e2e/tests/vr-navigation.spec.ts` (`@golden`): ida pela lista "Ir para:", URL
+    `/vr/<alvo>`, cena visível, voltar do navegador e uma visita `vr` por ponto alcançado.
+  - `docs/10-roteiro-teste-quest.md`, novo, no índice de `docs/README.md`.
+  - `00-visao-geral.md` (estado atual, números contados, "Produto entregue"),
+    `01-arquitetura.md` (topologia, fluxos AR e VR, lacunas fechadas),
+    `05-artefato-vr-app.md` (status, árvore, "Navegação entre pontos"), DT-016 resolvida
+    no arquivo e no índice, e a seção 9 do plano macro.
+
+**Como foi verificado**
+
+- `vr-app`: `npm run lint`, `format:check`, `test:coverage` (35 arquivos, 144 testes,
+  cobertura de linhas 100%, ramos 95,4%) e `build`, todos passando.
+- `bash scripts/validate.sh`: backend (207 testes), painel (206), `vr-app` (144) e
+  duplicação **passam**; o estágio E2E **falha** nesta máquina, em cenários anteriores ao
+  plano (ver desvio 7 e [DT-028](../implementacoes-futuras/DT-028-e2e-visitante-lento-em-paralelo.md)).
+- E2E novo `vr-navigation.spec.ts`: passa sozinho, repetido em série e nas duas rodadas
+  da suíte inteira com `--workers=2`.
+- Linha de base: com o `vr-app` na `main` (antes deste plano) e sem o cenário novo, a
+  suíte falhou nos mesmos `vr-scene` e `golden-path-campus`.
+- No navegador: a seta "Cantina" (yaw 90) aparece sobre a faixa azul do panorama de teste
+  (+90°); um clique real do mouse na seta de uma conexão com yaw 0 troca de ponto e de URL
+  (teste temporário, apagado depois).
+- Teste manual no Quest 3: **não executado** nesta sessão. O quadro de verificação do
+  roteiro fica para o aluno, antes ou depois do merge, a critério do orientador.
+
+**Desvios do plano**
+
+1. **URL volta ao ponto atual quando a troca falha.** O plano não dizia o que fazer com
+   a URL. Sem isso, a barra mostraria `/vr/<vizinho>` com o ponto antigo na tela, e um
+   novo clique no mesmo vizinho não faria nada (a URL não mudaria). A página faz
+   `navigate(..., { replace: true })` de volta ao ponto exibido, e o `useVrTour` apaga o
+   aviso anterior quando começa uma nova troca.
+2. **Mensagem de erro do panorama na primeira carga.** O 020 tinha "Não foi possível
+   carregar o panorama."; com `useVrTour` o estado `error` cobre ponto e panorama, e a
+   tela usa a mensagem padrão do `ErrorState`.
+3. **Teste de navegação da página em arquivo próprio**
+   (`VrPointPage.navigation.test.tsx`), em vez de estender `VrPointPage.test.tsx`, para
+   respeitar o limite de 200 linhas por arquivo.
+4. **E2E de visitas com `toBeGreaterThanOrEqual(before + 2)`** em vez de `toBe(before + 2)`:
+   outros cenários registram visitas `vr` em paralelo. A contagem exata é conferida pelas
+   respostas `201` da própria página (biblioteca, cantina e, ao voltar, biblioteca de
+   novo), como no `vr-scene.spec.ts`.
+5. **`SceneOverlay.tsx` separado** de `VrPointPage.tsx`, para manter os arquivos pequenos.
+6. **`01-arquitetura.md`**: além do diagrama e dos fluxos, a seção "Lacunas
+   arquiteturais" foi reescrita, porque descrevia o sistema de 2026-08-20.
+7. **`validate.sh` sem código de saída 0.** O E2E falha com 6 navegadores em paralelo em
+   `vr-scene` e `golden-path-campus` (e `painel-base` "token inválido", já na DT-024),
+   também sem as mudanças deste plano. A correção está fora do escopo: registrada na
+   DT-028. O aluno decidiu abrir os PRs assim, para o orientador avaliar.
+8. **`Suspense` dentro do `VrCanvas`.** O `Text` do drei nas setas suspende enquanto
+   carrega a fonte; sem um limite local, a página voltava a "Carregando…". Setas e painel
+   3D ficam num `<Suspense fallback={null}>` dentro da cena.
+9. **Prazo de 15 s na primeira carga do E2E de navegação** (`toBeVisible({ timeout:
+   15_000 })`), só no primeiro título; as demais verificações usam o prazo padrão.
+
+**Observações**
+
+- `usePanoramaTexture` continua no código e testado, mas nenhuma página o usa mais.
+- A [DT-023](../implementacoes-futuras/DT-023-visao-geral-desatualizada.md) (visão geral
+  desatualizada) fica atendida na prática pelo passo 9; não foi marcada como resolvida
+  porque não consta deste plano.
+
+**Dívidas novas registradas:** [DT-028](../implementacoes-futuras/DT-028-e2e-visitante-lento-em-paralelo.md) — E2E do app do visitante estoura o prazo de 5 s com 6 navegadores em paralelo.
 
 ---
 
