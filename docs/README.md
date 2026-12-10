@@ -24,11 +24,12 @@ docs/
 ├── 02-artefato-orquestrador.md    ← repositório raiz (build, setup, submódulos)
 ├── 03-artefato-backend.md         ← serviço FastAPI + MongoDB
 ├── 04-artefato-frontend.md        ← painel administrativo React
-├── 05-artefato-vr-app.md          ← aplicação Quest 3 (ainda não iniciada)
+├── 05-artefato-vr-app.md          ← app do visitante: modo AR (celular) e VR (Quest 3)
 ├── 06-contrato-api.md             ← contrato REST — fonte de verdade da integração
 ├── 07-convencoes.md               ← código, git, submódulos, documentação
 ├── 08-decisoes-arquiteturais.md   ← registro de decisões (ADR) e seus porquês
 ├── 09-glossario.md                ← vocabulário comum do domínio e da stack
+├── 10-roteiro-teste-quest.md      ← teste manual e demonstração no Meta Quest 3
 ├── 11-implantacao.md              ← produção: implantar, atualizar, voltar versão
 │
 ├── guia-alunos/                   ← guia em PDF para os alunos executarem os planos com IA

@@ -1,13 +1,13 @@
 # 05 — Artefato: App do Visitante (`services/vr-app`)
 
 > Repositório: `github.com/Tour-VR/vr-app` · Commit fixado: `4e6f85f` (atualizado no fechamento do plano 016)
-> Última verificação contra o código: 2026-11-24 (plano 020)
+> Última verificação contra o código: 2026-12-02 (plano 021)
 
 > **Nome impreciso.** O submódulo chama-se `vr-app`, mas passa a abrigar também o modo AR
 > (celular), conforme a [ADR-0006](08-decisoes-arquiteturais.md). Renomear o repositório no
 > GitHub é opcional e está registrado como pendência na visão macro.
 
-## Status: 🟡 Em construção — modo AR completo, cena VR 360° pronta, navegação VR por fazer
+## Status: ✅ Implementado — modo AR e modo VR completos
 
 O plano 016 criou o projeto: React 19 + Vite 6 + TypeScript (strict) + Tailwind 4 +
 React Router 7 + Axios, com as mesmas regras de qualidade do painel (ESLint, Prettier,
@@ -16,7 +16,9 @@ inicial lista os pontos publicados e `/p/:slug` (endereço do QR Code) mostra no
 fotos e história do ponto, registrando a visita de forma anônima. O plano 018 trouxe o
 leitor de QR para dentro do app (`/scan`), fechando o tour AR presencial de ponta a ponta.
 O plano 020 trouxe o modo VR: `/vr/:slug` mostra o panorama 360° do ponto em volta do
-visitante, no navegador comum e no Quest 3. A navegação entre pontos chega no plano 021.
+visitante, no navegador comum e no Quest 3. O plano 021 fechou o produto: setas na cena e
+a lista "Ir para:" levam aos pontos vizinhos sem encerrar a sessão VR. Teste manual e
+demonstração no óculos: [10-roteiro-teste-quest.md](10-roteiro-teste-quest.md).
 
 ## Arquivos
 
@@ -73,20 +75,26 @@ services/vr-app/
     │   ├── PointNotFound.tsx  "Este ponto não existe ou ainda não foi publicado."
     │   ├── ScanPage.tsx       leitor de QR, rota /scan
     │   └── useQrScan.ts       câmera + leitor + navegação; libera tudo ao sair
-    ├── modes/vr/              modo VR remoto (plano 020), carregado sob demanda
+    ├── modes/vr/              modo VR remoto (planos 020 e 021), carregado sob demanda
     │   ├── VrRoutes.tsx       "" → VrListPage; ":slug" → VrPointPage (export default, React.lazy)
     │   ├── VrListPage.tsx     rota /vr: pontos com panorama
-    │   ├── VrPointPage.tsx    rota /vr/:slug: cena, painel HTML, botão Entrar em VR
-    │   ├── constants.ts       raio e rotação da esfera, câmera, painel 3D
+    │   ├── VrPointPage.tsx    rota /vr/:slug: useVrTour, navegação e estados de página
+    │   ├── SceneOverlay.tsx   painel HTML recolhível: cabeçalho, "Ir para:", avisos, Entrar em VR
+    │   ├── ConnectionsList.tsx "Ir para:": um botão por conexão (teclado e leitor de tela)
+    │   ├── constants.ts       esfera, câmera, painel 3D, setas, NAVIGATION_ERROR_MS
     │   ├── geometry.ts        yawToPosition, facingCenterRotationY (puras, testadas)
+    │   ├── hotspots.ts        layoutHotspots(connections): posição, rotação e rótulo das setas
+    │   ├── panoramaTexture.ts loadPanoramaTexture(url): textura sRGB pela mesma origem
     │   ├── hooks/
-    │   │   ├── usePanoramaTexture.ts   carrega a textura; dispose ao trocar ou sair
+    │   │   ├── useVrTour.ts            ponto + textura atuais; troca sem desmontar a cena
+    │   │   ├── usePanoramaTexture.ts   textura por URL com dispose (plano 020; sem uso em página)
     │   │   ├── useImmersiveVrSupport.ts navigator.xr.isSessionSupported('immersive-vr')
     │   │   └── useVrPoints.ts          usePublicPoints filtrado por has_panorama
     │   └── scene/             componentes 3D sem lógica (fora da cobertura unitária)
-    │       ├── VrCanvas.tsx       Canvas + XR + OrbitControls; xrStore
+    │       ├── VrCanvas.tsx       Canvas + XR + OrbitControls + setas; xrStore
     │       ├── PanoramaSphere.tsx esfera invertida com a textura
-    │       └── InfoPanel3D.tsx    nome e resumo, só na sessão imersiva
+    │       ├── Hotspot.tsx        seta: disco clicável com o rótulo; cresce ao apontar
+    │       └── InfoPanel3D.tsx    nome, resumo e aviso de navegação, só na sessão imersiva
     ├── routes/
     │   ├── AppRoutes.tsx      "/" → HomePage; "/p/:slug" → PointPage; "/scan" → ScanPage;
     │   │                      "/vr/*" → VrRoutes (lazy + Suspense); outra → NotFoundPage
@@ -104,7 +112,7 @@ services/vr-app/
 | `/p/:slug` | `modes/ar/PointPage.tsx` | Modo AR, isto é, a visita **presencial** guiada pelo QR Code. Ordem: `PointHeader` (nome em `h1` e resumo), `MediaGallery` (fotos), `PointContent` (seção "História") e o link "Conhecer outros pontos". O título da aba vira `<nome> · TourVR` |
 | `/scan` | `modes/ar/ScanPage.tsx` | Leitor de QR: título "Escanear QR Code", vídeo da câmera traseira com uma moldura quadrada como mira, o texto "Aponte para o QR Code do local" e o link "Voltar" (→ `/`). Detalhes em "Leitor de QR" |
 | `/vr` | `modes/vr/VrListPage.tsx` | Título "Visita virtual 360°", um `PointCard` por ponto publicado com panorama (`has_panorama`), levando a `/vr/<slug>`, e o link "Voltar ao início". Lista vazia: "Nenhum ponto com visita 360° ainda." |
-| `/vr/:slug` | `modes/vr/VrPointPage.tsx` | Modo VR, a visita **remota**. A cena 360° ocupa a tela (`h-dvh`); por cima, um painel recolhível com `PointHeader`, o texto "Arraste para olhar em volta.", o botão **Entrar em VR** (só com WebXR) e o link "Voltar à lista". Detalhes em "Modo VR" |
+| `/vr/:slug` | `modes/vr/VrPointPage.tsx` | Modo VR, a visita **remota**. A cena 360° ocupa a tela (`h-dvh`), com uma seta por conexão; por cima, um painel recolhível com `PointHeader`, a lista "Ir para:", o aviso de falha na navegação (quando houver), o texto "Arraste para olhar em volta.", o botão **Entrar em VR** (só com WebXR) e o link "Voltar à lista". Detalhes em "Modo VR" e "Navegação entre pontos" |
 | qualquer outra | `routes/NotFoundPage.tsx` | "Página não encontrada" |
 
 **Estados de carregamento.** `usePoint` e `usePublicPoints` devolvem `{ state, reload }`,
@@ -190,19 +198,23 @@ exceção à convenção exigida pelo `React.lazy`. A `@react-three/xr` ainda ge
 emulador de Quest (`emulate-*.js`, `*_room-*.js`), que nunca são baixados porque o emulador
 está desligado (ver abaixo).
 
-**Estados** (`VrPointPage`): ponto carregando → `LoadingState`; 404 → `PointNotFound`; erro
-→ `ErrorState`. Com o ponto, `usePanoramaTexture(point.panorama_url)`:
+**Estados** (`VrPointPage`, via `useVrTour(slug)`). Valem só para a **primeira carga**;
+depois que um ponto aparece, a página nunca volta a eles (ver "Navegação entre pontos"):
 
-| Estado da textura | Tela |
+| `status` | Tela |
 |---|---|
-| `loading` | `LoadingState` |
-| `not-found` (`panorama_url` nulo) | "Este ponto ainda não tem visita 360°." e o link "Ver a página do ponto" (→ `/p/<slug>`) |
-| `error` | `ErrorState` "Não foi possível carregar o panorama."; "Tentar de novo" remonta a vista e baixa a textura outra vez |
-| `success` | cena + painel HTML |
+| `loading` | `LoadingState` (ponto e panorama ainda não chegaram) |
+| `not-found` (404) | `PointNotFound` |
+| `no-panorama` (`panorama_url` nulo) | "Este ponto ainda não tem visita 360°." e o link "Ver a página do ponto" (→ `/p/<slug>`) |
+| `error` (rede, 5xx ou falha ao baixar o panorama) | `ErrorState` com a mensagem padrão; "Tentar de novo" chama `retry` e repete ponto e panorama |
+| `ready` | cena + painel HTML |
 
-**Textura.** `usePanoramaTexture` carrega com `TextureLoader.loadAsync(mediaSrc(url))` pela
-mesma origem (proxy `/media`, sem CORS), marca `colorSpace = SRGBColorSpace` e chama
-`texture.dispose()` ao trocar de URL ou desmontar, para não acumular memória de GPU.
+**Textura.** `loadPanoramaTexture(url)` (`modes/vr/panoramaTexture.ts`) carrega com
+`TextureLoader.loadAsync(mediaSrc(url))` pela mesma origem (proxy `/media`, sem CORS) e marca
+`colorSpace = SRGBColorSpace`. Quem recebe a textura a descarta: `useVrTour` chama
+`texture.dispose()` quando o ponto sai da tela e ao desmontar, para não acumular memória de
+GPU. O `usePanoramaTexture` do plano 020 continua no código, usando a mesma função, mas
+nenhuma página o usa mais.
 
 **Orientação da esfera** (`modes/vr/constants.ts`). `SphereGeometry(500, 60, 40)` com
 `scale(-1, 1, 1)` (vista por dentro, sem espelhar) e `rotation.y = PANORAMA_ROTATION_Y =
@@ -232,16 +244,60 @@ padrão — com ele, o botão apareceria no computador sem WebXR de verdade.
 
 **Painel 3D** (`scene/InfoPanel3D.tsx`). HTML não aparece dentro da sessão imersiva; nela, um
 plano preto semitransparente de 1,6 × 0,7 m, a 2 m à frente e 0,3 m abaixo dos olhos, mostra
-nome e resumo com o `Text` do drei. Só existe durante a sessão (`useXR((s) => s.session)`).
+nome e resumo com o `Text` do drei e, quando houver, o aviso de falha na navegação em
+vermelho-claro. Só existe durante a sessão (`useXR((s) => s.session)`).
 
-**Registro de visita.** `useRegisterVisit(slug, 'vr', textura carregada)`: a visita só conta
-depois que o panorama apareceu.
+**Registro de visita.** `useRegisterVisit(slug do ponto na tela, 'vr', status === 'ready')`:
+a visita só conta depois que o panorama apareceu, e cada ponto alcançado pela navegação
+conta outra (o hook registra de novo quando o slug muda).
+
+## Navegação entre pontos
+
+O plano 021 liga os pontos pelas conexões cadastradas no painel (plano 019).
+
+**Setas** (`hotspots.ts`, `scene/Hotspot.tsx`). `layoutHotspots(point.connections)` gera uma
+seta por conexão: posição `yawToPosition(yaw_degrees, 8, -1.2)` (8 m de distância, 1,2 m
+abaixo dos olhos, perto o bastante para mirar com o controle), girada com
+`facingCenterRotationY(yaw)`, e rótulo igual ao `label` da conexão ou, se vazio, ao
+`target_name`. A seta é um disco branco de raio 0,35 m (`circleGeometry`), opacidade 0,6,
+com o rótulo acima (`Text`, tamanho 0,25). Com o ponteiro em cima, cresce 20% e fica opaca.
+O `onClick` fica no `mesh`: a `@react-three/xr` converte o raio do controle do Quest e o
+toque em eventos de ponteiro, então mouse, toque e controle usam o mesmo código. A esfera do
+panorama não tem `onClick`. Constantes em `modes/vr/constants.ts` (`HOTSPOT_*`). Setas e
+painel 3D ficam dentro de um `<Suspense fallback={null}>` no `VrCanvas`: o `Text` do drei
+suspende enquanto carrega a fonte, e sem esse limite local a suspensão subiria até o
+`Suspense` da rota, trocando a cena por "Carregando…" (o panorama aparece antes, e os
+rótulos surgem quando a fonte chega).
+
+**Lista "Ir para:"** (`ConnectionsList.tsx`). As mesmas conexões como botões, dentro de um
+`<nav>` com o título "Ir para:", logo abaixo do `PointHeader` no painel HTML recolhível.
+Funciona com teclado e leitor de tela e é o caminho usado pelo E2E. Sem conexões, não
+aparece.
+
+**Troca sem desmontar a cena** (`hooks/useVrTour.ts`). Clicar numa seta ou num botão faz
+`navigate(ROUTES.vrPoint(alvo))`: a URL acompanha o ponto, o "voltar" do navegador volta ao
+anterior e o endereço pode ser compartilhado. A rota `:slug` continua a mesma, então
+`VrPointPage` não remonta; o `useVrTour` mantém o ponto e a textura atuais na tela, carrega
+o próximo em segundo plano e só troca quando ponto **e** panorama estão prontos. O
+`<Canvas>` nunca desmonta depois da primeira carga: desmontá-lo encerraria a sessão
+imersiva e tiraria o visitante do VR. O teste `VrPointPage.navigation.test.tsx` confere
+isso com um `VrCanvas` simulado que conta montagens.
+
+- **Falha ao abrir o vizinho** (404, sem panorama, rede ou textura): o ponto atual continua,
+  e `navigationError` vale "Não foi possível abrir <nome>." (nome da conexão; sem ela, o
+  slug) por `NAVIGATION_ERROR_MS` = 4 s, no painel HTML (`role="alert"`) e no painel 3D. A
+  URL volta ao ponto que está na tela (`replace`), para que um novo clique no mesmo vizinho
+  tente de novo. Uma nova troca apaga o aviso anterior.
+- **Respostas atrasadas** de um slug já abandonado são descartadas, e a textura que chegou
+  tarde é liberada (`dispose`).
+- Sem transição animada: a troca é direta.
 
 **Cobertura.** `src/modes/vr/scene/**` fica fora da cobertura unitária (`vitest.config.ts`):
 o jsdom não tem WebGL. Esses arquivos só montam a cena, sem contas nem decisões; toda
-lógica está em `constants.ts`, `geometry.ts` e nos hooks, todos testados. A cena é coberta
-pelo E2E `e2e/tests/vr-scene.spec.ts` (`@golden`, não imersivo) e pelo teste manual no
-Quest.
+lógica está em `constants.ts`, `geometry.ts`, `hotspots.ts`, `panoramaTexture.ts` e nos
+hooks, todos testados. A cena é coberta pelos E2E `e2e/tests/vr-scene.spec.ts` e
+`e2e/tests/vr-navigation.spec.ts` (`@golden`, não imersivos) e pelo teste manual no Quest
+([10-roteiro-teste-quest.md](10-roteiro-teste-quest.md)).
 
 ## Registro de visita
 
@@ -249,8 +305,9 @@ Quest.
 `POST /api/public/points/{slug}/visits` com `{ "mode": "ar" }` na página do ponto e
 `{ "mode": "vr" }` na cena 360°:
 
-- uma vez por montagem da página, **depois** que o ponto carregou com sucesso (visita só
-  conta se o visitante viu o conteúdo); 404 e erro não registram;
+- uma vez por ponto exibido (na montagem da página e, na cena 360°, a cada troca de ponto
+  pela navegação), **depois** que o ponto carregou com sucesso (visita só conta se o
+  visitante viu o conteúdo); 404 e erro não registram;
 - um `useRef` guarda o último slug registrado, para o `StrictMode` do React não contar em
   dobro;
 - recarregar a página conta outra visita (nada é guardado no aparelho: o visitante é
@@ -324,34 +381,9 @@ Justificativa completa e consequências na
 pixels da câmera ao JavaScript, o que inviabiliza leitura de QR no headset sem migrar para
 Unity e C#; o celular resolve isso reaproveitando a competência que o grupo já tem.
 
-## Estrutura prevista (planos 017 a 021)
-
-```
-services/vr-app/src/
-├── core/                    compartilhado entre os dois modos
-│   ├── api/                 cliente HTTP, endpoints de pontos e visitas
-│   ├── types/               gerados do OpenAPI + tipos de domínio
-│   ├── constants/           rotas, categorias, limites — documentados
-│   ├── qr/                  leitura de QR, isolada e testável
-│   ├── hooks/               usePonto, useRegistrarVisita
-│   └── components/          ConteudoPonto, GaleriaMidia, CabecalhoPonto
-├── modes/
-│   ├── ar/                  ScannerQR, PaginaPonto, sobreposição
-│   └── vr/                  CenaXR, Visualizador360, navegação
-└── routes/
-```
-
 ## Pendências
 
 - **Teste do leitor no iPhone** (plano 018) — Chrome no Android já foi verificado; falta
   o Safari do iPhone (caminho do zxing), quando houver um aparelho na turma.
-
-- **Modelo de domínio** (ADR-0007, Fase 1) — o app não tem o que consumir enquanto
-  `PontoDeInteresse` não existir no backend. Ver
-  [DT-016](implementacoes-futuras/DT-016-modelagem-dominio-turismo.md).
-- **HTTPS para o modo VR** — ✅ resolvido no plano 016: `npm run dev:https` (ver "Testar no
-  celular e no Quest").
-- **Estratégia de mídia** (ADR-0008, Fase 4) — formato, storage e entrega do conteúdo 360°.
-
-Sequência e desdobramento em
-[`tasks/000-visao-macro-opcao-b.md`](tasks/000-visao-macro-opcao-b.md) — Fases 3 e 4.
+- **Teste manual no Quest 3 a cada mudança no modo VR** — siga o
+  [roteiro](10-roteiro-teste-quest.md) e cole o quadro de verificação no PR.

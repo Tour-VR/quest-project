@@ -26,7 +26,7 @@ escolhe uma ou mais dívidas, e produz um plano em [`../tasks/`](../tasks/README
 | [DT-013](DT-013-qualidade-codigo-frontend.md) | ~~Frontend sem testes, linter ou modo estrito~~ ✅ Resolvida (plano 004) | P2 | Médio | Frontend |
 | [DT-014](DT-014-containerizacao-completa.md) | ~~Containerização parcial~~ ✅ Resolvida (planos 002 e 023) | P2 | Baixo | Todos |
 | [DT-015](DT-015-gestao-usuarios-no-painel.md) | ~~Cadastro de usuários só via Swagger~~ ✅ Resolvida (plano 015); pendente só desabilitar `/docs` fora de desenvolvimento | P2 | Médio | Frontend, Backend |
-| [DT-016](DT-016-modelagem-dominio-turismo.md) | **Domínio de turismo não modelado** | **P0** | **Alto** | Backend, Frontend, VR |
+| [DT-016](DT-016-modelagem-dominio-turismo.md) | ~~Domínio de turismo não modelado~~ ✅ Resolvida (planos 009, 010 e 012 a 021) | P0 | Alto | Backend, Frontend, VR |
 | [DT-017](DT-017-revisao-scripts-ssh.md) | ~~Comentários inadequados nos scripts~~ ✅ Resolvida (plano 001) | P3 | Baixo | Orquestrador |
 | [DT-018](DT-018-duplicacao-backend.md) | Duplicação de código no backend (2,5% do Python) | P3 | Baixo | Backend |
 | [DT-019](DT-019-healthcheck-painel.md) | Painel sem healthcheck no Docker Compose | P3 | Baixo | Orquestrador |
@@ -40,6 +40,7 @@ escolhe uma ou mais dívidas, e produz um plano em [`../tasks/`](../tasks/README
 | [DT-025](DT-025-vite-vr-app-observa-coverage.md) | Servidor do `vr-app` no Docker observa `coverage/` e para de responder | P2 | Baixo | VR App |
 | [DT-026](DT-026-e2e-dashboard-visita-total-global.md) | E2E do dashboard falha quando outro teste registra visita ao mesmo tempo | P2 | Baixo | Orquestrador |
 | [DT-027](DT-027-backup-producao.md) | Produção sem backup automático do banco e da mídia | P1 | Baixo | Orquestrador |
+| [DT-028](DT-028-e2e-visitante-lento-em-paralelo.md) | E2E do app do visitante estoura o prazo de 5 s com 6 navegadores em paralelo | P2 | Baixo | Orquestrador |
 
 **Prioridades:** `P0` bloqueia o avanço ou representa risco real · `P1` alta, resolver na
 fase corrente · `P2` média, planejar · `P3` baixa, oportunidade.

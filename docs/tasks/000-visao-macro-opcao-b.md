@@ -314,5 +314,5 @@ mídia, que fica para a ADR-0008 quando houver volume real · refresh token e co
 
 ## 9. Próximo passo
 
-Executar o plano [001](001-higiene-orquestrador.md), seguindo o
-[protocolo de execução](protocolo-execucao.md).
+As cinco fases foram entregues. Próximas frentes possíveis estão na seção 8 (fora de
+escopo) e em [`implementacoes-futuras/`](../implementacoes-futuras/README.md).

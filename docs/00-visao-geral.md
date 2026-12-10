@@ -1,6 +1,6 @@
 # 00 — Visão Geral do TourVR
 
-> Última verificação contra o código: 2026-08-20
+> Última verificação contra o código: 2026-12-02 (plano 021)
 
 ## O produto
 
@@ -36,46 +36,52 @@ agrega os demais como submódulos:
 
 ## Estado atual — leitura honesta
 
-O que existe hoje é um **MVP de painel administrativo com autenticação**. O núcleo do
-produto — a experiência de realidade virtual — ainda não foi iniciado.
+O sistema está **completo nas cinco fases** do plano macro
+([`tasks/000-visao-macro-opcao-b.md`](tasks/000-visao-macro-opcao-b.md)). O administrador
+cadastra os pontos do campus no painel, com fotos, panorama 360°, conexões entre pontos e
+QR Code, e acompanha as visitas nas métricas. O visitante usa um único app web: no
+celular, lê o QR Code do local e vê o conteúdo do ponto (modo AR); no Meta Quest 3 ou no
+computador, visita o campus em 360° e passa de um ponto a outro pelas setas da cena, sem
+sair do VR (modo VR).
 
 | Frente | Estado |
 |---|---|
-| Autenticação (registro, login, JWT, perfil) | ✅ Implementada e testada |
-| Painel administrativo web | ✅ Completo (plano 015) — login, dashboard com métricas reais, pontos, QR Codes, "Meu perfil" e gestão de usuários |
-| Cadastro de pontos no painel | ✅ Implementado (plano 012) — criar, editar, publicar, despublicar e excluir |
-| Geração de QR Codes | ✅ Implementada (plano 014) — `/qrcodes` no painel: um cartão por ponto publicado, folha A4 e PNG |
+| Autenticação (login, JWT, perfil, papéis `admin`/`user`) | ✅ Implementada e testada |
+| Painel administrativo web | ✅ Completo — login, dashboard com métricas reais, pontos (criar, editar, publicar, despublicar, excluir), fotos e panorama por upload, conexões entre pontos, QR Codes (folha A4 e PNG), "Meu perfil" e gestão de usuários |
+| Mídia (fotos e panoramas) | ✅ Upload pelo painel, gravado em disco e servido em `/media` (ADR-0008, plano 013) |
+| **App do visitante — modo AR** | ✅ Tour presencial de ponta a ponta (planos 016 a 018): `/` lista os pontos, `/scan` lê o QR Code com a câmera do celular e `/p/<slug>` mostra nome, resumo, fotos e história, registrando a visita `ar` |
+| **App do visitante — modo VR** | ✅ Tour remoto de ponta a ponta (planos 019 a 021): `/vr` lista os pontos com panorama e `/vr/<slug>` mostra a foto 360° em volta do visitante; setas e a lista "Ir para:" levam aos pontos vizinhos sem encerrar a sessão VR; cada ponto alcançado registra uma visita `vr` |
+| Modelo de domínio do campus | ✅ Pontos, mídia, conexões e visitas (ADR-0007; [DT-016](implementacoes-futuras/DT-016-modelagem-dominio-turismo.md) resolvida) |
 | Health check e diagnóstico de banco | ✅ Implementado |
-| **App do visitante (AR e VR)** | 🟡 **Tour AR presencial: funcionando de ponta a ponta** (plano 018) — `http://localhost:3001` lista os pontos publicados, `/scan` lê o QR Code do local com a câmera do celular e `/p/<slug>` (endereço do QR Code) mostra nome, resumo, fotos e história, registrando a visita que aparece no dashboard. **Tour VR remoto: cena 360° funcionando** (plano 020) — `/vr` lista os pontos com panorama e `/vr/<slug>` mostra a foto 360° em volta do visitante (arrastar no computador e no celular; **Entrar em VR** no Quest 3), registrando a visita `vr`; navegação entre pontos no plano 021 |
-| **Modelo de domínio do campus** | 🟡 Parcial — pontos e visitas no backend (ADR-0007); cadastro de pontos no painel (plano 012); QR Codes no painel (plano 014); métricas no painel (plano 015) |
-| Pipeline de mídia 360° / storage | 🔴 Não existe |
 | Orquestração de ambiente (compose, scripts) | ✅ Desenvolvimento (`docker-compose.yml`) e produção (`deploy/`, [11-implantacao](11-implantacao.md)) |
-| CI/CD | ✅ CI em todos os repositórios · implantação manual por `scripts/deploy.sh` (ADR-0010) |
-
-O dashboard mostra contagens reais de pontos e visitas (`GET /admin/metrics/overview`).
-Nenhuma tarefa de rotina do painel exige Swagger ou acesso direto ao banco.
+| CI/CD | ✅ CI em todos os repositórios · implantação manual por `scripts/deploy.sh` (ADR-0010) · `scripts/validate.sh` com E2E `@golden` |
 
 ## Escopo em números
 
+Contados em 2026-12-02 (plano 021), na branch do plano: testes pela saída do
+`pytest --collect-only` e do `vitest run`; endpoints pelo `/openapi.json` do backend;
+linhas com `wc -l`.
+
 | Métrica | Valor |
 |---|---|
-| Linhas de código de aplicação (backend `app/`) | 961 |
-| Linhas de código de teste (backend `tests/`) | 679 |
-| Linhas de código de aplicação (frontend `src/`) | 414 |
-| Linhas de código no `vr-app` (`src/`, sem testes nem `.d.ts`) | 1350 |
-| Testes automatizados | 24 (todos no backend) |
-| Endpoints REST expostos | 7 |
+| Linhas de código de aplicação (backend `app/`) | 2942 |
+| Linhas de código de teste (backend `tests/`) | 3456 |
+| Linhas de código de aplicação (frontend `src/`, sem testes nem `.d.ts`) | 4230 |
+| Linhas de código de aplicação (`vr-app` `src/`, sem testes nem `.d.ts`) | 1673 |
+| Testes automatizados — backend (pytest) | 207 |
+| Testes automatizados — painel (Vitest) | 206 |
+| Testes automatizados — app do visitante (Vitest) | 144 |
+| Cenários ponta a ponta (Playwright, `e2e/tests/`) | 22, dos quais 10 `@golden` |
+| Endpoints REST expostos (`/openapi.json`) | 21 |
 
-## Direção definida
+## Produto entregue
 
-A **ADR-0006 foi decidida em 2026-08-20**: produto dividido por dispositivo, com o app do
-visitante em React + Vite (modo AR no celular, modo VR em WebXR no Quest 3), num único
-submódulo com núcleo compartilhado. O desdobramento em fases está em
-[`tasks/000-visao-macro-opcao-b.md`](tasks/000-visao-macro-opcao-b.md).
+As cinco fases do plano macro foram entregues. Para testar o produto no óculos e para
+demonstrá-lo em 5 minutos, siga o [roteiro de teste e demonstração no Quest
+3](10-roteiro-teste-quest.md).
 
-Permanecem em aberto, agora desbloqueadas:
-
-1. **Modelo de domínio do campus** (ADR-0007) — entidades e granularidade. Fase 1.
-2. **Estratégia de mídia** (ADR-0008) — formato, storage e entrega. Fase 4.
-3. **Autenticação do visitante** (ADR-0009) — resolvida na prática pela decisão de manter o
-   conteúdo público; falta o registro formal.
+Próximas frentes possíveis estão na seção 8 (fora de escopo) do
+[plano macro](tasks/000-visao-macro-opcao-b.md) e em
+[`implementacoes-futuras/`](implementacoes-futuras/README.md). Continua em aberto o
+registro formal da **autenticação do visitante** (ADR-0009), resolvida na prática pela
+decisão de manter o conteúdo público.
