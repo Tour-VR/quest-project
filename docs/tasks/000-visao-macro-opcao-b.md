@@ -199,7 +199,7 @@ um agente de IA, em branch própria, e integrado por Pull Request revisado pelo 
 | 018 | [Leitor de QR e golden path completo](018-leitor-qr-golden-path.md) | 3 | 014, 017 | Concluído |
 | 019 | [Panoramas e conexões](019-panoramas-e-conexoes.md) | 4 | 013, 017 | Concluído |
 | 020 | [Cena VR 360°](020-cena-vr-360.md) | 4 | 019 | Concluído |
-| 021 | [Navegação VR e encerramento](021-navegacao-vr-e-encerramento.md) | 4 | 018, 020 | Validado |
+| 021 | [Navegação VR e encerramento](021-navegacao-vr-e-encerramento.md) | 4 | 018, 020 | Concluído |
 
 A coluna **Depende de** permite trabalho em paralelo: qualquer plano cujas dependências
 estejam `Concluído` pode ser reservado. Exemplo: concluído o 006, os planos 007 e 016 podem

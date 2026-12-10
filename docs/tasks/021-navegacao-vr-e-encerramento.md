@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Em revisão — Heitor Aquino |
+| **Status** | Concluído |
 | **Fase** | 4 — App do visitante, modo VR |
 | **Depende de** | 018, 020 |
 | **Dívidas atendidas** | DT-016 (conclusão) |
@@ -10,7 +10,7 @@
 | **Artefatos afetados** | VR App · Orquestrador |
 | **Planejado em** | 2026-11-05 |
 | **Validado em** | 2026-11-05 por Ciro Macedo |
-| **Executado em** | 2026-12-02 a 2026-12-10 por Heitor Aquino |
+| **Executado em** | 2026-12-02 a 2026-12-10 por Heitor Aquino (sessão Claude Code) · PRs: [vr-app#6](https://github.com/Tour-VR/vr-app/pull/6), [quest-project#25](https://github.com/Tour-VR/quest-project/pull/25) · concluído em 2026-12-10 |
 
 ---
 
